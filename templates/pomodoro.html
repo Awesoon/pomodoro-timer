@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄时钟</title>
+  <link rel="stylesheet" href="/static/pomodoro.css">
+</head>
+<body>
+  <main class="pomo-shell">
+    <div class="pomo-app">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Deliberate Practice</p>
+          <h1>番茄时钟</h1>
+        </div>
+        <span id="session-badge"></span>
+      </header>
+
+      <div class="mode-switcher" role="tablist" aria-label="计时模式">
+        <button class="mode-btn active" role="tab" data-mode="focus">刻意练习</button>
+        <button class="mode-btn" role="tab" data-mode="shortBreak">短休</button>
+        <button class="mode-btn" role="tab" data-mode="longBreak">长休</button>
+      </div>
+
+      <div class="goal-prompt" id="goal-prompt" hidden>
+        <input type="text" id="goal-input" placeholder="本次练习目标是什么？（回车确认，可不填）" maxlength="80">
+      </div>
+
+      <div class="timer-ring">
+        <svg viewBox="0 0 200 200" class="ring-svg">
+          <circle cx="100" cy="100" r="88" class="ring-bg" />
+          <circle cx="100" cy="100" r="88" class="ring-fg" id="ring-fg" />
+        </svg>
+        <div class="timer-center">
+          <span id="timer-display" class="timer-digits">25:00</span>
+          <span id="timer-label" class="timer-label">刻意练习</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btn-start" class="ctrl-btn primary" type="button">开始</button>
+        <button id="btn-pause" class="ctrl-btn" type="button" hidden>暂停</button>
+        <button id="btn-reset" class="ctrl-btn" type="button">重置</button>
+      </div>
+
+      <div class="controls secondary">
+        <button id="btn-skip" class="ctrl-btn skip" type="button" hidden>跳过休息</button>
+      </div>
+
+      <footer class="pomo-footer">
+        <span id="pomo-count">今日完成：0 次刻意练习</span>
+      </footer>
+    </div>
+  </main>
+
+  <script src="/static/pomodoro.js"></script>
+</body>
+</html>

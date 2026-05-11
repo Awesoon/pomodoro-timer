@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TodoList</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="todo-shell">
+    <section class="todo-app" aria-labelledby="app-title">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Today</p>
+          <h1 id="app-title">TodoList</h1>
+        </div>
+        <time id="today-label"></time>
+      </header>
+
+      <form id="todo-form" class="todo-form" autocomplete="off">
+        <input id="todo-input" type="text" maxlength="80" placeholder="添加一个任务" aria-label="添加任务">
+        <button type="submit">添加</button>
+      </form>
+
+      <div class="toolbar" aria-label="任务筛选">
+        <button class="filter-btn active" type="button" data-filter="all">全部</button>
+        <button class="filter-btn" type="button" data-filter="active">待办</button>
+        <button class="filter-btn" type="button" data-filter="completed">完成</button>
+      </div>
+
+      <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+
+      <footer class="todo-footer">
+        <span id="todo-count">0 个待办</span>
+        <button id="clear-completed" type="button">清除已完成</button>
+      </footer>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
