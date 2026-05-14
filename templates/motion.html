@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motion Composer</title>
+  <script>
+    if (window.location.protocol === "file:") {
+      window.location.replace("http://127.0.0.1:8081/motion");
+    }
+  </script>
+  <link rel="stylesheet" href="/static/motion.css?v=ab-edit-2">
+</head>
+<body>
+  <div class="motion-app">
+    <aside class="side-panel side-left" aria-label="导入与图层">
+      <header class="brand-block">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <div>
+          <h1>Motion Composer</h1>
+          <p>Figma to A/B Motion</p>
+        </div>
+      </header>
+
+      <section class="panel-section import-section" aria-labelledby="import-title">
+        <div class="section-head">
+          <h2 id="import-title">导入</h2>
+          <span id="import-status" class="status-pill">Ready</span>
+        </div>
+        <label class="file-drop" for="figma-file">
+          <input id="figma-file" type="file" accept=".json,application/json">
+          <span>JSON File</span>
+        </label>
+        <textarea id="json-input" class="json-input" spellcheck="false" placeholder="Paste Figma JSON"></textarea>
+        <div class="button-row">
+          <button id="import-json" type="button" class="btn primary-btn">Import</button>
+          <button id="sample-btn" type="button" class="btn">Sample</button>
+        </div>
+      </section>
+
+      <section class="panel-section layers-section" aria-labelledby="layers-title">
+        <div class="section-head">
+          <h2 id="layers-title">图层</h2>
+          <button id="layers-toggle" class="collapse-btn" type="button" aria-expanded="false">
+            <span id="layer-count">0</span>
+            <span id="layers-toggle-label">展开</span>
+          </button>
+        </div>
+        <div id="layers-body" class="layers-body hidden">
+          <input id="layer-filter" class="layer-filter" type="search" placeholder="Filter layers" aria-label="过滤图层">
+          <div id="layer-tree" class="layer-tree" role="tree"></div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="workbench" aria-label="动效工作区">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">A to B</p>
+          <h2 id="file-name">未导入文件</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="mode-switch" aria-label="界面模式">
+            <button id="mode-bot" type="button" class="active" data-mode="bot">Bot</button>
+            <button id="mode-direct" type="button" data-mode="direct">Direct</button>
+          </div>
+          <button id="play-btn" type="button" class="btn primary-btn">Generate</button>
+          <button id="reset-target-btn" type="button" class="btn">Reset B</button>
+          <button id="commit-target-btn" type="button" class="btn">Set A</button>
+        </div>
+      </header>
+
+      <section class="stage-grid" aria-label="A 与 B 画布">
+        <article class="stage-panel source-panel">
+          <div class="stage-panel-head">
+            <div>
+              <span class="stage-kicker">A</span>
+              <h3>Source</h3>
+            </div>
+            <span id="source-size" class="muted-label">0 x 0</span>
+          </div>
+          <div id="source-viewport" class="stage-viewport editable-viewport">
+            <div id="source-frame" class="stage-frame">
+              <div id="source-stage" class="stage-content editable-stage"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="stage-panel target-panel">
+          <div class="stage-panel-head">
+            <div>
+              <span class="stage-kicker">B</span>
+              <h3>Target</h3>
+            </div>
+            <span id="target-size" class="muted-label">0 x 0</span>
+          </div>
+          <div id="target-viewport" class="stage-viewport editable-viewport">
+            <div id="target-frame" class="stage-frame">
+              <div id="target-stage" class="stage-content editable-stage"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="timeline-panel" aria-labelledby="timeline-title">
+        <div class="section-head">
+          <h2 id="timeline-title">Timeline</h2>
+          <span id="motion-summary" class="muted-label">No layers</span>
+        </div>
+        <div id="timeline-list" class="timeline-list"></div>
+      </section>
+    </main>
+
+    <aside class="side-panel side-right" aria-label="Bot 与属性">
+      <section class="panel-section bot-section" aria-labelledby="bot-title">
+        <div class="section-head">
+          <h2 id="bot-title">Bot</h2>
+          <span id="bot-status" class="status-pill">Local</span>
+        </div>
+        <div id="bot-log" class="bot-log" aria-live="polite"></div>
+        <button id="bot-target-chip" type="button" class="target-chip">未选择元素</button>
+        <form id="bot-form" class="bot-form" autocomplete="off">
+          <textarea id="bot-input" class="bot-input" rows="5" placeholder="每行一条动画，如：用 @Avatar 去进行放大动画"></textarea>
+          <button id="bot-send" type="submit" class="btn primary-btn">Generate</button>
+        </form>
+        <div class="bot-chips" aria-label="快捷动效">
+          <button type="button" data-prompt="整体从下往上淡入，标题到顶部，卡片并排">Intro</button>
+          <button type="button" data-prompt="做一个聚拢效果，所有图层向中心集合，节奏慢一点">Gather</button>
+          <button type="button" data-prompt="做成海报构图，标题放大居中，图片旋转一点，节奏更有弹性">Poster</button>
+        </div>
+      </section>
+
+      <section class="panel-section controls-section" aria-labelledby="motion-title">
+        <div class="preset-row hidden">
+          <label>
+            <span>Preset</span>
+            <select id="preset-select"></select>
+          </label>
+          <button id="save-preset" type="button" class="btn">Save</button>
+        </div>
+        <label class="preset-prompt-control">
+          <span>Preset prompt</span>
+          <input id="preset-name" type="text" placeholder="输入自然语言预设词">
+        </label>
+        <div class="section-head">
+          <h2 id="motion-title">Curve</h2>
+          <span id="curve-value" class="muted-label">cubic-bezier(.2,.8,.2,1)</span>
+        </div>
+        <div class="curve-editor" aria-label="曲线调整器">
+          <svg id="curve-preview" viewBox="0 0 120 80" aria-hidden="true">
+            <path class="curve-grid" d="M10 70H110M10 10V70"></path>
+            <path id="curve-path" class="curve-path" d=""></path>
+            <circle id="curve-p1" r="3"></circle>
+            <circle id="curve-p2" r="3"></circle>
+          </svg>
+          <div class="curve-fields">
+            <label>
+              <span>X1</span>
+              <input id="curve-x1" type="range" min="0" max="1" step="0.01" value="0.2">
+            </label>
+            <label>
+              <span>Y1</span>
+              <input id="curve-y1" type="range" min="0" max="1" step="0.01" value="0.8">
+            </label>
+            <label>
+              <span>X2</span>
+              <input id="curve-x2" type="range" min="0" max="1" step="0.01" value="0.2">
+            </label>
+            <label>
+              <span>Y2</span>
+              <input id="curve-y2" type="range" min="0" max="1" step="0.01" value="1">
+            </label>
+          </div>
+        </div>
+        <div class="button-row">
+          <button id="append-curve" type="button" class="btn">Append Curve</button>
+          <button id="direct-generate" type="button" class="btn primary-btn">Generate</button>
+        </div>
+        <label class="timing-control">
+          <span>Duration</span>
+          <input id="duration-input" type="range" min="200" max="3000" step="50" value="900">
+          <output id="duration-output">900ms</output>
+        </label>
+        <label class="timing-control">
+          <span>Stagger</span>
+          <input id="stagger-input" type="range" min="0" max="160" step="10" value="40">
+          <output id="stagger-output">40ms</output>
+        </label>
+        <label class="timing-control">
+          <span>Easing</span>
+          <select id="easing-select">
+            <option value="cubic-bezier(.2,.8,.2,1)">Soft Out</option>
+            <option value="cubic-bezier(.7,0,.2,1)">Expressive</option>
+            <option value="ease-in-out">Ease In Out</option>
+            <option value="linear">Linear</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel-section inspector-section" aria-labelledby="inspector-title">
+        <div class="section-head">
+          <h2 id="inspector-title">Inspector</h2>
+          <span id="selected-type" class="status-pill">None</span>
+        </div>
+        <div id="selected-empty" class="empty-copy">Select a layer</div>
+        <div id="inspector-fields" class="inspector-fields hidden">
+          <label>
+            <span>Name</span>
+            <input id="field-name" type="text" readonly>
+          </label>
+          <div class="field-grid">
+            <label>
+              <span>X</span>
+              <input id="field-x" type="number" step="1">
+            </label>
+            <label>
+              <span>Y</span>
+              <input id="field-y" type="number" step="1">
+            </label>
+            <label>
+              <span>W</span>
+              <input id="field-w" type="number" step="1" min="1">
+            </label>
+            <label>
+              <span>H</span>
+              <input id="field-h" type="number" step="1" min="1">
+            </label>
+          </div>
+          <div class="field-grid">
+            <label>
+              <span>Opacity</span>
+              <input id="field-opacity" type="number" step="0.05" min="0" max="1">
+            </label>
+            <label>
+              <span>Rotate</span>
+              <input id="field-rotation" type="number" step="1">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section export-section" aria-labelledby="export-title">
+        <div class="section-head">
+          <h2 id="export-title">Export</h2>
+          <button id="copy-export" type="button" class="icon-btn" aria-label="复制导出代码" title="复制导出代码">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 8h10v12H8z"></path>
+              <path d="M6 16H4V4h12v2"></path>
+            </svg>
+          </button>
+        </div>
+        <textarea id="export-code" class="export-code" spellcheck="false" readonly></textarea>
+      </section>
+    </aside>
+  </div>
+
+  <script src="/static/motion.js?v=ab-edit-2"></script>
+</body>
+</html>

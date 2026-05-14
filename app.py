@@ -1,4 +1,5 @@
 import logging
+import os
 import time
 
 from flask import Flask, jsonify, render_template, request
@@ -50,12 +51,18 @@ def run_pipeline():
 
 
 scheduler = HourlyScheduler(pipeline_func=run_pipeline, cache=cache)
-scheduler.start()
+if os.environ.get("DISABLE_NEWS_SCHEDULER") != "1":
+    scheduler.start()
 
 
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+@app.route("/motion")
+def motion_tool():
+    return render_template("motion.html")
 
 
 @app.route("/api/digest")
@@ -98,4 +105,9 @@ def api_refresh():
 
 
 if __name__ == "__main__":
-    app.run(debug=False, threaded=True, port=8080, use_reloader=False)
+    app.run(
+        debug=False,
+        threaded=True,
+        port=int(os.environ.get("PORT", "8080")),
+        use_reloader=False,
+    )
